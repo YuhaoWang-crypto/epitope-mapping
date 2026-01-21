@@ -1,0 +1,20 @@
+# Default parameters for the 4-level funnel
+levelA:
+  use_bepipred2: true
+  use_discotope3: true
+  discotope3_threshold: 0.90   # moderate threshold per DiscoTope-3.0 calibration
+  bepipred2_threshold: 0.50
+
+levelB:
+  peptide_lengths: [15, 12]
+  coarse_stride: 5
+  fine_stride: 1
+  msa_mode: single_sequence
+  model_type: AlphaFold2-multimer-v2
+  num_models: 5
+  num_recycle: 3
+  seeds: [0, 1, 2]
+
+levelD:
+  run_abepitope: true
+  interface_atom_radius_A: 4.0

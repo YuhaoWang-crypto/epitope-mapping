@@ -1,0 +1,44 @@
+# Minimal Snakemake skeleton (extend as needed)
+#
+# Requires: snakemake, colabfold, epifunnel (this package), pandas
+#
+# Usage example:
+#   snakemake -j 8 --config antigen=antigen.fasta antibody=scfv.fasta out=runs/run1
+
+import os
+
+ANTIGEN = config.get("antigen")
+ANTIBODY = config.get("antibody")
+OUT = config.get("out", "runs/run1")
+
+rule all:
+    input:
+        os.path.join(OUT, "levelB_scores.csv")
+
+rule prep:
+    input:
+        antigen=ANTIGEN,
+        antibody=ANTIBODY
+    output:
+        fasta=os.path.join(OUT, "levelB_peptides.fasta"),
+        meta=os.path.join(OUT, "levelB_peptides_meta.csv"),
+        ann=os.path.join(OUT, "annotations.json")
+    shell:
+        "epifunnel prep --antigen {input.antigen} --antibody {input.antibody} --out {OUT} --length 15 --stride 5"
+
+rule colabfold_scan:
+    input:
+        fasta=os.path.join(OUT, "levelB_peptides.fasta")
+    output:
+        directory(os.path.join(OUT, "colabfold_levelB"))
+    shell:
+        "colabfold_batch {input.fasta} {output} --msa-mode single_sequence --model-type AlphaFold2-multimer-v2 --num-models 5 --num-recycle 3"
+
+rule score:
+    input:
+        outdir=os.path.join(OUT, "colabfold_levelB"),
+        meta=os.path.join(OUT, "levelB_peptides_meta.csv")
+    output:
+        os.path.join(OUT, "levelB_scores.csv")
+    shell:
+        "epifunnel score-colabfold --colabfold-out {input.outdir} --meta-csv {input.meta} --out-csv {output}"

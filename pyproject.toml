@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epifunnel"
+version = "0.1.0"
+description = "A modular funnel pipeline for antibody linear epitope mapping using ColabFold + DiscoTope-3.0 + AbEpiTope-1.0."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name="Your Lab"}]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.23",
+  "biopython>=1.81",
+]
+
+[project.scripts]
+epifunnel = "epifunnel.cli:main"
